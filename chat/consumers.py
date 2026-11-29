@@ -293,6 +293,7 @@ async def ser_message(m):
             "username": None,
             "first_name": None,
             "last_name": None,
+            "picture": None,
         },
         "message": m.message,
         "created_at": m.created_at.isoformat(),

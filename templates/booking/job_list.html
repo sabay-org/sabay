@@ -82,6 +82,9 @@
           <strong>{% if job.seeker.user.first_name %}{{ job.seeker.user.first_name }} {{ job.seeker.user.last_name|first }}{% if job.seeker.user.last_name %}.{% endif %}{% else %}{{ job.seeker.user.username }}{% endif %}</strong>
           <span>Member since {{ job.seeker.user.date_joined|date:"Y" }}</span>
         </div>
+        <div class="board-message-button">
+          {% include "chat/partials/_chat.html#new_button" with user=job.seeker.user %}
+        </div>
       </div>
 
       <div class="board-actions">

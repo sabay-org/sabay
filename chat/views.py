@@ -317,6 +317,14 @@ def mobile_banner(request, room_id):
 @require_POST
 @transaction.atomic
 def new(request):
+    """
+    Create a new chat room.
+    One seeker and provider is handled by database unique constraint.
+    """
+    # Get users
+
+    current_user = request.user
+
     other_user = get_object_or_404(
         User,
         pk=request.POST.get("user_id"),
@@ -329,24 +337,20 @@ def new(request):
 
     current_user_membership = RoomMember.objects.filter(
         room=OuterRef("pk"),
-        user=request.user,
+        user=current_user,
     )
-
     other_user_membership = RoomMember.objects.filter(
         room=OuterRef("pk"),
         user=other_user,
     )
 
     room = (
-        Room.objects.annotate(
-            has_current_user=Exists(current_user_membership),
-            has_other_user=Exists(other_user_membership),
-            member_count=Count("roommember"),
+        Room.objects.filter(
+            # https://docs.djangoproject.com/en/6.1/ref/models/querysets/#in
+            roommember__in=current_user_membership,
         )
         .filter(
-            has_current_user=True,
-            has_other_user=True,
-            member_count=2,
+            roommember__in=other_user_membership,
         )
         .first()
     )
@@ -354,19 +358,25 @@ def new(request):
     if room:
         return redirect("chat:conversation", room_id=room.pk)
 
-    # Create new room
+    # Else create new room
+
+    def get_role(user):
+        if hasattr(user, "seeker_profile"):
+            return RoomMember.Role.SEEKER
+        elif hasattr(user, "provider_profile"):
+            return RoomMember.Role.PROVIDER
+        return RoomMember.Role.COORDINATOR
+
+    current_user_role = get_role(current_user)
+    other_user_role = get_role(other_user)
 
     room = Room.objects.create()
 
-    RoomMember.objects.create(
-        room=room,
-        user=request.user,
-        role=RoomMember.Role.SEEKER,
-    )
+    RoomMember.objects.create(room=room, user=current_user, role=current_user_role)
     RoomMember.objects.create(
         room=room,
         user=other_user,
-        role=RoomMember.Role.PROVIDER,
+        role=other_user_role,
     )
 
     return redirect("chat:conversation", room_id=room.pk)
