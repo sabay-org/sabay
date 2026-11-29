@@ -15,7 +15,22 @@ class ChatConsumerTestCase(ChatTestMixin, TransactionTestCase):
 
     @asynccontextmanager
     async def connect(self, user=None, path="/ws/chat/"):
-        """Async websocket context"""
+        """
+        Async websocket context. Yields the following,
+
+        communicator:
+        - send and receive events
+
+        connected:
+        - True if the socket was accepted
+
+        subprotocol:
+        - <chosen_subprotocol> if the socket was accepted (default is None)
+        - <close_code> if the socket was rejected (default is 1000)
+
+        consumer:
+        - TestChatConsumer wrapping the ChatConsumer created on connect
+        """
         consumer = None
 
         class TestChatConsumer(ChatConsumer):
