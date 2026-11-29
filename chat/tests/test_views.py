@@ -1,7 +1,7 @@
 from datetime import timedelta
-from uuid import uuid7
-from unittest.mock import patch
 from functools import wraps
+from unittest.mock import patch
+from uuid import uuid7
 
 from django.test import TestCase
 from django.urls import reverse

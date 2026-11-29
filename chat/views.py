@@ -1,4 +1,6 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import (
     Count,
     Exists,
@@ -11,8 +13,6 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from django.db import transaction
-from django.contrib.auth import get_user_model
 
 from booking.models import JobPost, JobReq
 from chat.models import Message, Room, RoomMember

@@ -1,8 +1,8 @@
 from django.contrib.auth import get_user_model
-from django.utils import timezone
 from django.db import transaction
+from django.utils import timezone
 
-from chat.models import Room, RoomMember, Message
+from chat.models import Message, Room, RoomMember
 
 User = get_user_model()
 
