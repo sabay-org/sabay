@@ -66,10 +66,8 @@ def get_provider(room):
     profile = getattr(user, "provider_profile", None) if user else None
 
     return {
-        "provider": {
-            "user": user,
-            "profile": profile,
-        },
+        "user": user,
+        "profile": profile,
     }
 
 
@@ -88,10 +86,8 @@ def get_seeker(room):
     profile = getattr(user, "seeker_profile", None) if user else None
 
     return {
-        "seeker": {
-            "user": user,
-            "profile": profile,
-        }
+        "user": user,
+        "profile": profile,
     }
 
 
@@ -281,12 +277,11 @@ def profile_card(request, room_id, role):
     member = get_object_or_404(RoomMember, user=request.user, room_id=room_id)
     room = member.room
 
-    # Get the other person's information
     if role == RoomMember.Role.SEEKER:
-        person = get_seeker(room)["seeker"]
+        person = get_seeker(room)
         role = "seeker"
     elif role == RoomMember.Role.PROVIDER:
-        person = get_provider(room)["provider"]
+        person = get_provider(room)
         role = "provider"
     else:
         person = None
@@ -331,7 +326,7 @@ def new(request):
     )
 
     if other_user == request.user:
-        return redirect("chat")
+        return redirect("chat:index")
 
     # Look for existing room
 
