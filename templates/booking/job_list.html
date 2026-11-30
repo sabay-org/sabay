@@ -86,7 +86,10 @@
 
       <div class="board-actions">
         {% if job.status == "accepted" %}
-          <a class="button" href="{% url 'booking:job_chat' job.pk %}">Message seeker</a>
+          <form method="post" action="{% url 'booking:job_chat' job.pk %}">
+            {% csrf_token %}
+            <button type="submit">Message seeker</button>
+          </form>
           <span class="board-action-status">You're booked for this job</span>
         {% elif job.status == "open" and job.provider_id %}
           {# Only this provider's direct booking requests reach the board #}

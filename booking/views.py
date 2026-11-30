@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from chat.models import Room, RoomMember
+from chat.rooms import get_or_create_room
 from members.models import Seeker
 
 from .forms import JobPostForm
@@ -180,6 +180,7 @@ def my_jobs(request):
 
 
 @login_required
+@require_POST
 def job_chat(request, pk):
     job = get_object_or_404(
         JobPost.objects.select_related("seeker__user", "provider__user"), pk=pk
@@ -193,16 +194,6 @@ def job_chat(request, pk):
     if request.user not in (seeker_user, provider_user):
         raise PermissionDenied
 
-    # Reuse the existing 1-to-1 room for these two people, if there is one
-    rooms = Room.objects.filter(roommember__user=seeker_user).filter(
-        roommember__user=provider_user
-    )
-    room = next((r for r in rooms if r.roommember_set.count() == 2), None)
-
-    if room is None:
-        with transaction.atomic():
-            room = Room.objects.create()
-            RoomMember.objects.create(room=room, user=seeker_user)
-            RoomMember.objects.create(room=room, user=provider_user)
+    room = get_or_create_room(seeker_user, provider_user)
 
     return redirect("chat:conversation", room_id=room.pk)
