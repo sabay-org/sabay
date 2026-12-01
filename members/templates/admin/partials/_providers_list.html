@@ -12,7 +12,6 @@
 		<div class="admin-card-info">
 			<span>{{ provider.user.get_full_name|default:provider.user.username }}</span>
 			<p>{% if provider.city %}{{ provider.city }}{% if provider.state %}, {{ provider.state }}{% endif %}{% else %}No location{% endif %}</p>
-			<p>{% if provider.is_available %}Available{% else %}Unavailable{% endif %}</p>
 		</div>
 	</div>
 	<div class="options">

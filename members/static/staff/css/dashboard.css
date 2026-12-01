@@ -12,33 +12,39 @@
 	display: flex;
 	justify-content: space-between;
 }
+
 .greeting h1 {
 	font-size: 2rem !important;
+}
+
+.dash-main-container,
+.admin-section-container {
+	width: 100%;
 }
 
 .admin-container {
 	width: 100%;
 	background: var(--accent-bg);
 	border: var(--border-width) solid var(--border);
-  	border-radius: 12px;
+	border-radius: 12px;
 	margin-top: 2rem;
 	padding-bottom: 1.5rem;
 }
+
 .admin-container > * {
 	padding-inline: 1.5rem;
 }
 
-.admin-header{
+.admin-header {
 	display: flex;
 	width: auto;
-	justify-content:  space-between;
-	align-items: top;
-	padding-top:2rem;
+	justify-content: space-between;
+	align-items: flex-start;
+	padding-top: 2rem;
 }
 
-.admin-header h2{
-	align-items: top;
-	margin-top: 0px;
+.admin-header h2 {
+	margin-top: 0;
 	font-size: 1.5rem !important;
 }
 
@@ -47,73 +53,18 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: space-between;
 	gap: 0.75rem;
 	margin-top: 1rem;
+	padding: 1rem;
 	background: var(--bg);
 	border: var(--border-width) solid var(--border);
 	border-radius: 12px;
-	padding: 1rem;
-	justify-content: space-between;
-
-}
-.admin-card img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	border-radius: 50%;
-
 }
 
-
-@media (max-width: 950px){
-
-	.greeting{
-		flex-direction: column;
-	}
-	.admin-card{
-		flex-direction: column;
-		align-items: normal;
-	}
-
-	.dash-main-container{
-		flex-direction: column;
-	}
-	.admin-section-container,
-	.side-info-container{
-		width: 100%;
-	}
-
+.list-cards > p {
+	margin: 0;
 }
-
-@media (max-width: 500px) {
-	.dashboard{
-		width: 100%;
-	}
-	.greeting h1 {
-		font-size: 1.75rem !important;
-	}
-	.admin-container > * {
-		padding-inline: 1rem;
-	}
-	.admin-header {
-		padding-top: 1.25rem;
-	}
-	.admin-card {
-		padding: 0.85rem;
-	}
-}
-
-
-
-
-
-
-
-
-
-
-
-
 
 .admin-card {
 	width: 100%;
@@ -128,9 +79,16 @@
 	border-radius: 12px;
 }
 
+.admin-card img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
 .ls-card {
 	display: flex;
-	flex: 1 1 20rem;
+	flex: 1 1 16rem;
 	align-items: center;
 	gap: 0.75rem;
 	min-width: 0;
@@ -151,6 +109,11 @@
 	font-size: 25px;
 }
 
+.admin-card-info {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
 .admin-card-info p {
 	margin: 0;
 }
@@ -166,11 +129,24 @@
 	flex-shrink: 0;
 }
 
+.options button,
+.options .button {
+	margin-bottom: 0;
+}
+
+.options a.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+}
+
 .status-tabs {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem;
 	width: 100%;
+	margin-top: 1rem;
 }
 
 .status-tab {
@@ -201,10 +177,6 @@
 	padding-top: 1rem;
 }
 
-.status-tabs {
-	margin-top: 1rem;
-}
-
 .job-card {
 	width: 100%;
 	display: flex;
@@ -219,6 +191,11 @@
 	border-radius: 12px;
 }
 
+.job-info {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
 .job-info p {
 	margin: 0;
 }
@@ -227,34 +204,78 @@
 	font-weight: bold;
 }
 
-.options button,
-.options .button {
-	margin-bottom: 0;
-}
-
-.options a.button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-}
-
 @media (max-width: 950px) {
+	.greeting {
+		flex-direction: column;
+	}
+
 	.job-card {
 		flex-direction: column;
-		align-items: normal;
+		align-items: stretch;
 	}
 }
 
-@media (max-width: 500px) {
+@media (max-width: 600px) {
+	.greeting h1 {
+		font-size: 1.75rem !important;
+	}
+
+	.admin-container {
+		margin-top: 1.25rem;
+		padding-bottom: 1rem;
+	}
+
+	.admin-container > * {
+		padding-inline: 1rem;
+	}
+
+	.admin-header {
+		padding-top: 1.25rem;
+	}
+
+	.admin-header h2 {
+		font-size: 1.3rem !important;
+	}
+
+	.list-cards {
+		padding: 0.75rem;
+	}
+
+	.admin-card {
+		flex-direction: column;
+		align-items: stretch;
+		padding: 0.85rem;
+	}
+
+	.ls-card {
+		flex-basis: auto;
+	}
+
+	.img-container {
+		width: 48px;
+		height: 48px;
+	}
+
+	.small-profile-initials {
+		font-size: 1.25rem;
+	}
+
 	.job-card {
 		padding: 0.85rem;
 	}
+
 	.options {
 		flex-direction: column;
 		width: 100%;
 	}
+
 	.options button,
 	.options .button {
 		width: 100%;
+	}
+
+	.status-tab {
+		flex: 1 1 calc(50% - 0.5rem);
+		justify-content: center;
 	}
 }
