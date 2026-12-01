@@ -1,5 +1,6 @@
 from django.db import transaction
 
+from booking.models import JobPost, JobReq
 from chat.models import Room, RoomMember
 
 

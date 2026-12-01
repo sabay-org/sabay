@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from chat.models import Room, RoomMember
+from chat.models import RoomMember
 from chat.rooms import get_or_create_room
 
 from .mixins import ChatTestMixin
@@ -35,8 +35,6 @@ class ChatRoomsTestCase(ChatTestMixin, TestCase):
 
     def test_finds_existing_room(self):
         """Finds existing room"""
-        count_before = Room.objects.count()
-
         seeker_user = super().new_user("seeker")
         provider_user = super().new_user("provider")
 
