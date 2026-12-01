@@ -116,9 +116,7 @@ def su(request, username):
     target = get_object_or_404(
         User, username=username, is_active=True, is_staff=False, is_superuser=False
     )
-    if request.method == "POST":
-        return switch_user(request, target)
-    return render(request, "auth_logic/su.html", {"target": target})
+    return switch_user(request, target)
 
 
 @login_required
@@ -128,7 +126,7 @@ def su_exit(request):
         User, pk=request.session.get("su_from"), is_superuser=True, is_active=True
     )
     auth_login(request, admin, backend="django.contrib.auth.backends.ModelBackend")
-    return redirect("admin:index")
+    return redirect("members:admin_dashboard")
 
 
 @require_POST
@@ -180,8 +178,11 @@ def admin_dashboard(request):
     providers = Provider.objects.select_related("user").order_by(
         "user__first_name", "user__last_name", "user__username"
     )
-    seekers = Seeker.objects.select_related("user").order_by(
-        "user__first_name", "user__last_name", "user__username"
+    seekers = (
+        Seeker.objects.select_related("user")
+        .exclude(user__is_staff=True)
+        .exclude(user__is_superuser=True)
+        .order_by("user__first_name", "user__last_name", "user__username")
     )
     return render(
         request,
