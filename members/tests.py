@@ -686,7 +686,15 @@ class PasswordResetTests(TestCase):
         self.assertRedirects(response, reverse("members:password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [self.user.email])
-        self.assertIn(self.confirm_url, mail.outbox[0].body)
+        reset_link = next(
+            line.strip()
+            for line in mail.outbox[0].body.splitlines()
+            if line.startswith("http://testserver/")
+        )
+
+        response = self.client.get(reset_link, follow=True)
+
+        self.assertContains(response, "Reset Your Password")
 
     def test_unregistered_email_does_not_receive_email(self):
         response = self.client.post(
