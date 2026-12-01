@@ -17,7 +17,10 @@
 	<div class="options">
 		<a class="button" href="{% url 'admin:members_provider_change' provider.pk %}">Manage</a>
 		{% if user.is_superuser and provider.user.is_active and not provider.user.is_staff and not provider.user.is_superuser %}
-		<a class="button" href="{% url 'su' provider.user.username %}">Switch</a>
+		<form action="{% url 'su' provider.user.username %}" method="post">
+			{% csrf_token %}
+			<button type="submit">Switch</button>
+		</form>
 		{% endif %}
 	</div>
 </div>

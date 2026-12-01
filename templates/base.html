@@ -33,6 +33,12 @@
 			    		{% endif %}
 			    	{% endif %}
 			    	<li><a href="{% url 'chat:index' %}">Chat</a></li>
+			    	{% if request.session.su_from %}
+			    	<form action="{% url 'su_exit' %}" method="post" class="logout-form">
+			    		{% csrf_token %}
+			    		<li><button class="su-button" type="submit">Exit switch user</button></li>
+			    	</form>
+			    	{% endif %}
 			    	<form action="{% url 'members:logout' %}" method="post" class="logout-form">
 			    		{% csrf_token %}
 			    		<li><button id="btn" type="submit">Logout</button></li>

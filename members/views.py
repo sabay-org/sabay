@@ -112,6 +112,7 @@ def switch_user(request, target):
 
 
 @user_passes_test(lambda u: u.is_superuser)
+@require_POST
 def su(request, username):
     target = get_object_or_404(
         User, username=username, is_active=True, is_staff=False, is_superuser=False
