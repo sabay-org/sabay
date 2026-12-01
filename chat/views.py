@@ -16,7 +16,7 @@ from django.views.decorators.http import require_POST
 
 from booking.models import JobPost, JobReq
 from chat.models import Message, Room, RoomMember
-from chat.rooms import get_seeker, get_provider
+from chat.rooms import get_provider, get_seeker
 
 User = get_user_model()
 
