@@ -1,7 +1,7 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import Group, User
 from django.db import transaction
 from django.db.models import OuterRef, Subquery
@@ -104,6 +104,33 @@ def invite_signup(request, token):
             "error": error,
         },
     )
+
+
+def switch_user(request, target):
+    admin_pk = request.session.get("su_from", request.user.pk)
+    auth_login(request, target, backend="django.contrib.auth.backends.ModelBackend")
+    request.session["su_from"] = admin_pk
+    return redirect("dashboard")
+
+
+@user_passes_test(lambda u: u.is_superuser)
+def su(request, username):
+    target = get_object_or_404(
+        User, username=username, is_active=True, is_staff=False, is_superuser=False
+    )
+    if request.method == "POST":
+        return switch_user(request, target)
+    return render(request, "auth_logic/su.html", {"target": target})
+
+
+@login_required
+@require_POST
+def su_exit(request):
+    admin = get_object_or_404(
+        User, pk=request.session.get("su_from"), is_superuser=True, is_active=True
+    )
+    auth_login(request, admin, backend="django.contrib.auth.backends.ModelBackend")
+    return redirect("admin:index")
 
 
 @require_POST

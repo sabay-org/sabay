@@ -29,6 +29,12 @@
 			    {% endif %}
 			    <li><a href="{% url 'chat:index' %}">Chat </a></li>
 			    <!-- Checks to see if user is authenticated -->
+			    {% if request.session.su_from %}
+				<form action="{% url 'su_exit' %}" method="post" class="logout-form">
+				{% csrf_token %}
+				<li><button type="submit">Exit su ({{ user.username }})</button></li>
+				</form>
+			    {% endif %}
 			    {% if user.is_authenticated %}
 			    	<form action="{% url 'members:logout' %}" method="post" class="logout-form">
         			{% csrf_token %}

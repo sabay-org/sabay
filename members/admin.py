@@ -1,12 +1,14 @@
 # Register your models here.
 from django import forms
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.urls import reverse
 
 from .models import Cert, Provider, ProviderCert, Seeker, Specialty, UserInvite
+from .views import switch_user
 
 admin.site.register(Cert)
 admin.site.register(ProviderCert)
@@ -89,3 +91,23 @@ class UserInviteAdmin(admin.ModelAdmin):
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[obj.email],
             )
+
+
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class SabayUserAdmin(UserAdmin):
+    actions = ["su"]
+
+    @admin.action(description="Switch to selected user (su)")
+    def su(self, request, queryset):
+        users = list(
+            queryset.filter(is_active=True, is_staff=False, is_superuser=False)
+        )
+        if not request.user.is_superuser or len(users) != 1:
+            self.message_user(
+                request, "Select exactly one active non-staff user.", messages.ERROR
+            )
+            return None
+        return switch_user(request, users[0])
