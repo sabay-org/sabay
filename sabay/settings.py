@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
+
 import os
 from pathlib import Path
 
@@ -105,6 +106,9 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {
+            "min_length": 12,
+        },
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
@@ -142,7 +146,7 @@ REDIRECT_URL_LOGOUT = "home"
 
 # Development email configuration
 # Prints emails to the terminal instead of actually sending them.
-#EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Email configuration
 # Default to console email for local development
@@ -164,4 +168,4 @@ DEFAULT_FROM_EMAIL = os.environ.get(
     "Sabay <noreply@sabay.org>",
 )
 
-#DEFAULT_FROM_EMAIL = "noreply@sabay.local"
+# DEFAULT_FROM_EMAIL = "noreply@sabay.local"

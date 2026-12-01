@@ -395,3 +395,63 @@ main .job-declined {
 		margin-top: 0.75rem;
 	}
 }
+
+/* Homepage */
+.home-hero {
+  width: 100%;
+  max-width: 800px;
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: none;
+  padding: 2rem 1rem;
+}
+
+.home-brand {
+  font-family: var(--serif-font);
+  font-size: clamp(4rem, 10vw, 7rem);
+  font-weight: 700;
+  color: var(--terracotta);
+  line-height: 1.1;
+  margin: 0 0 1.5rem;
+}
+
+.home-hero h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin: 0 0 1rem;
+}
+
+.home-description {
+  max-width: 600px;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: var(--text-light);
+  margin: 0 0 2rem;
+}
+
+.home-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.home-actions a.button {
+  min-width: 140px;
+  text-decoration: none;
+}
+
+.home-actions a.home-secondary {
+  background: transparent;
+  border: 2px solid var(--terracotta);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.home-actions a.home-secondary:hover {
+  background: var(--blush);
+  color: var(--accent-hover);
+}

@@ -3,6 +3,8 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group, User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import OuterRef, Subquery
 from django.http import HttpResponse, JsonResponse
@@ -76,11 +78,18 @@ def invite_signup(request, token):
         elif User.objects.filter(email=invite.email).exists():
             error = "Email already exists"
         else:
+            try:
+                validate_password(
+                    password,
+                    user=User(username=username, email=invite.email),
+                )
+            except ValidationError as e:
+                error = " ".join(e.messages)
+
+        if error is None:
             with transaction.atomic():
                 # Assign the role selected by the admin.
-                group, _ = Group.objects.get_or_create(
-                    name=invite.get_role_display()
-                )
+                group, _ = Group.objects.get_or_create(name=invite.get_role_display())
 
                 user = User.objects.create_user(
                     username=username,
