@@ -2,11 +2,14 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.db import IntegrityError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 from booking.models import JobPost, JobReq
 
@@ -324,7 +327,9 @@ class LoginViewTests(TestCase):
     def test_wrong_password_for_staff_shows_generic_error(self):
         User.objects.create_user(username="staff", password="password", is_staff=True)
         response = self.client.post(self.url, {"username": "staff", "password": "nope"})
-        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(response, "Invalid username or password")
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_provider_logs_in_and_goes_to_dashboard(self):
         user = User.objects.create_user(username="bob", password="password")
@@ -346,6 +351,35 @@ class LoginViewTests(TestCase):
         self.assertRedirects(
             response, reverse("members:seeker_dashboard"), fetch_redirect_response=False
         )
+
+    def test_invalid_username_shows_error(self):
+        response = self.client.post(
+            self.url,
+            {"username": "nonexistent", "password": "WrongPassword123!"},
+        )
+
+        self.assertContains(response, "Invalid username or password")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_invalid_password_shows_error(self):
+        User.objects.create_user(username="testuser", password="TestPassword123!")
+
+        response = self.client.post(
+            self.url,
+            {"username": "testuser", "password": "WrongPassword123!"},
+        )
+
+        self.assertContains(response, "Invalid username or password")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_failed_login_retains_username(self):
+        response = self.client.post(
+            self.url,
+            {"username": "testuser", "password": "WrongPassword123!"},
+        )
+
+        self.assertContains(response, 'value="testuser"')
+        self.assertNotContains(response, "WrongPassword123!")
 
 
 class SignupTests(TestCase):
@@ -385,13 +419,13 @@ class UserInviteTests(TestCase):
             args=[self.invite.token],
         )
 
-    def signup_with_invite(self, username="testuser"):
+    def signup_with_invite(self, username="testuser", password="TestPassword123!"):
         return self.client.post(
             self.invite_url,
             {
                 "username": username,
-                "password": "TestPassword123!",
-                "confirm_password": "TestPassword123!",
+                "password": password,
+                "confirm_password": password,
             },
         )
 
@@ -465,6 +499,45 @@ class UserInviteTests(TestCase):
 
         self.assertContains(response, "Invalid Invitation")
         self.assertFalse(User.objects.filter(username="seconduser").exists())
+
+    def test_short_password_is_rejected(self):
+        response = self.signup_with_invite(password="abc123")
+
+        self.assertContains(response, "This password is too short")
+        self.assertFalse(User.objects.filter(username="testuser").exists())
+
+        self.invite.refresh_from_db()
+        self.assertFalse(self.invite.used)
+
+    def test_numeric_password_is_rejected(self):
+        response = self.signup_with_invite(password="123456789012")
+
+        self.assertContains(response, "This password is entirely numeric")
+        self.assertFalse(User.objects.filter(username="testuser").exists())
+
+        self.invite.refresh_from_db()
+        self.assertFalse(self.invite.used)
+
+    def test_common_password_is_rejected(self):
+        response = self.signup_with_invite(password="password")
+
+        self.assertContains(response, "This password is too common")
+        self.assertFalse(User.objects.filter(username="testuser").exists())
+
+        self.invite.refresh_from_db()
+        self.assertFalse(self.invite.used)
+
+    def test_similar_password_is_rejected(self):
+        response = self.signup_with_invite(
+            username="testuser2026",
+            password="testuser2026",
+        )
+
+        self.assertContains(response, "too similar to the username")
+        self.assertFalse(User.objects.filter(username="testuser2026").exists())
+
+        self.invite.refresh_from_db()
+        self.assertFalse(self.invite.used)
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
@@ -583,6 +656,109 @@ class UserInviteAdminTests(TestCase):
         self.assertIn("Careseeker", mail.outbox[0].body)
 
 
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class PasswordResetTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="resetuser",
+            email="reset@example.com",
+            password="OldPassword123!",
+        )
+        self.reset_url = reverse("members:password_reset")
+        self.uid = urlsafe_base64_encode(force_bytes(self.user.pk))
+        self.token = default_token_generator.make_token(self.user)
+        self.confirm_url = reverse(
+            "members:password_reset_confirm",
+            args=[self.uid, self.token],
+        )
+
+    def test_password_reset_page_loads(self):
+        response = self.client.get(self.reset_url)
+
+        self.assertContains(response, "Forgot Password?")
+
+    def test_registered_email_receives_reset_link(self):
+        response = self.client.post(
+            self.reset_url,
+            {"email": self.user.email},
+        )
+
+        self.assertRedirects(response, reverse("members:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.user.email])
+        reset_link = next(
+            line.strip()
+            for line in mail.outbox[0].body.splitlines()
+            if line.startswith("http://testserver/")
+        )
+
+        response = self.client.get(reset_link, follow=True)
+
+        self.assertContains(response, "Reset Your Password")
+
+    def test_unregistered_email_does_not_receive_email(self):
+        response = self.client.post(
+            self.reset_url,
+            {"email": "unknown@example.com"},
+        )
+
+        self.assertRedirects(response, reverse("members:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_invalid_token_is_rejected(self):
+        response = self.client.get(
+            reverse(
+                "members:password_reset_confirm",
+                args=[self.uid, "invalid-token"],
+            )
+        )
+
+        self.assertContains(response, "Invalid Reset Link")
+
+    def test_weak_password_is_rejected(self):
+        response = self.client.get(self.confirm_url)
+        response = self.client.post(
+            response.url,
+            {
+                "new_password1": "abc123",
+                "new_password2": "abc123",
+            },
+        )
+
+        self.assertContains(response, "This password is too short")
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("OldPassword123!"))
+
+    def test_successful_password_reset(self):
+        response = self.client.get(self.confirm_url)
+        response = self.client.post(
+            response.url,
+            {
+                "new_password1": "NewSecurePassword456!",
+                "new_password2": "NewSecurePassword456!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("members:password_reset_complete"))
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("NewSecurePassword456!"))
+        self.assertFalse(self.user.check_password("OldPassword123!"))
+
+    def test_used_reset_link_is_rejected(self):
+        response = self.client.get(self.confirm_url)
+        self.client.post(
+            response.url,
+            {
+                "new_password1": "NewSecurePassword456!",
+                "new_password2": "NewSecurePassword456!",
+            },
+        )
+
+        response = self.client.get(self.confirm_url)
+
+        self.assertContains(response, "Invalid Reset Link")
 class AdminDashboardTests(TestCase):
     def setUp(self):
         self.url = reverse("members:admin_dashboard")

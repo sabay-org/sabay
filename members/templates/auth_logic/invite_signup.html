@@ -16,17 +16,36 @@
     <input type="text" name="username" id="username" required />
 
     <label for="password">Password</label>
-    <input type="password" name="password" id="password" required />
+    <input
+      type="password"
+      name="password"
+      id="password"
+      minlength="12"
+      autocomplete="new-password"
+      aria-describedby="password-requirements"
+      required
+    />
+    <div id="password-requirements">
+      <p>Password requirements:</p>
+      <p>
+        - At least 12 characters<br />
+        - Cannot be too similar to your personal information<br />
+        - Cannot be a commonly used password<br />
+        - Cannot contain only numbers
+      </p>
+    </div>
 
     <label for="confirm_password">Confirm Password</label>
     <input
       type="password"
       name="confirm_password"
       id="confirm_password"
+      autocomplete="new-password"
       required
     />
   </div>
 
   <button type="submit">Sign Up</button>
 </form>
+
 {% endblock %}

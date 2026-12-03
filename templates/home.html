@@ -2,11 +2,26 @@
 
 {% block title %}Home | Sabay{% endblock %}
 
-{% block page_heading %}Welcome to Sabay{% endblock %}
-
 {% block content %}
-  <section>
-    <h2>Ready to get started</h2>
-    <p>This page uses the shared site template and Simple.css.</p>
-  </section>
+<section class="home-hero">
+  <h1 class="home-brand">Sabay</h1>
+
+  <h2>Connecting People. Providing Care.</h2>
+
+  <p class="home-description">
+    Sabay connects individuals seeking assistance at home with local caregivers,
+    making everyday support more accessible and convenient.
+  </p>
+
+  <div class="home-actions">
+    {% if user.is_authenticated %}
+    <a class="button" href="{% url 'dashboard' %}"> Go to Dashboard </a>
+    {% else %}
+    <a class="button" href="{% url 'members:login' %}"> Log In </a>
+    <a class="button home-secondary" href="{% url 'members:signup' %}">
+      Get Started
+    </a>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
