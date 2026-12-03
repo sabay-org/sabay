@@ -20,7 +20,6 @@
 		    </button>
 		    <ul id="nav-menu" >
 			    <!--<li><a href="{% url 'home' %}"> Home </a></li> -->
-
 			    {% if user.is_authenticated %}
 			    	{% if user.is_staff %}
 			    		<li><a href="{% url 'members:admin_dashboard' %}">Dashboard</a></li>
@@ -34,6 +33,12 @@
 			    		{% endif %}
 			    	{% endif %}
 			    	<li><a href="{% url 'chat:index' %}">Chat</a></li>
+			    	{% if request.session.su_from %}
+			    	<form action="{% url 'su_exit' %}" method="post" class="logout-form">
+			    		{% csrf_token %}
+			    		<li><button class="su-button" type="submit">Exit switch user</button></li>
+			    	</form>
+			    	{% endif %}
 			    	<form action="{% url 'members:logout' %}" method="post" class="logout-form">
 			    		{% csrf_token %}
 			    		<li><button id="btn" type="submit">Logout</button></li>

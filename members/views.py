@@ -2,7 +2,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import authenticate
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import Group, User
 from django.db import transaction
 from django.db.models import Count, OuterRef, Subquery
@@ -104,6 +104,32 @@ def invite_signup(request, token):
     )
 
 
+def switch_user(request, target):
+    admin_pk = request.session.get("su_from", request.user.pk)
+    auth_login(request, target, backend="django.contrib.auth.backends.ModelBackend")
+    request.session["su_from"] = admin_pk
+    return redirect("dashboard")
+
+
+@user_passes_test(lambda u: u.is_superuser)
+@require_POST
+def su(request, username):
+    target = get_object_or_404(
+        User, username=username, is_active=True, is_staff=False, is_superuser=False
+    )
+    return switch_user(request, target)
+
+
+@login_required
+@require_POST
+def su_exit(request):
+    admin = get_object_or_404(
+        User, pk=request.session.get("su_from"), is_superuser=True, is_active=True
+    )
+    auth_login(request, admin, backend="django.contrib.auth.backends.ModelBackend")
+    return redirect("members:admin_dashboard")
+
+
 @require_POST
 def logout(request):
     auth_logout(request)
@@ -153,8 +179,11 @@ def admin_dashboard(request):
     providers = Provider.objects.select_related("user").order_by(
         "user__first_name", "user__last_name", "user__username"
     )
-    seekers = Seeker.objects.select_related("user").order_by(
-        "user__first_name", "user__last_name", "user__username"
+    seekers = (
+        Seeker.objects.select_related("user")
+        .exclude(user__is_staff=True)
+        .exclude(user__is_superuser=True)
+        .order_by("user__first_name", "user__last_name", "user__username")
     )
     return render(
         request,

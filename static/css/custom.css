@@ -314,7 +314,9 @@ main .panel {
 	border-radius: 16px;
 	box-shadow: 0 2px 10px rgb(143 74 48 / 0.06);
 }
-
+.su-button{
+	margin-bottom: 0px;
+}
 /* Danger buttons set only background-color; drop the theme gradient */
 .cancel-btn {
 	background-image: none;

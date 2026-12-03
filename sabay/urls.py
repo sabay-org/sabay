@@ -31,6 +31,8 @@ urlpatterns = [
     path("members/", include("members.urls")),
     path("dashboard/", member_views.dashboard, name="dashboard"),
     path("jobs/", include("booking.urls")),
+    path("su/exit/", member_views.su_exit, name="su_exit"),
+    path("su/<str:username>/", member_views.su, name="su"),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

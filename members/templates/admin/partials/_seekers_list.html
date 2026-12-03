@@ -16,6 +16,12 @@
 	</div>
 	<div class="options">
 		<a class="button" href="{% url 'admin:members_seeker_change' seeker.pk %}">Manage</a>
+		{% if user.is_superuser and seeker.user.is_active and not seeker.user.is_staff and not seeker.user.is_superuser %}
+		<form action="{% url 'su' seeker.user.username %}" method="post">
+			{% csrf_token %}
+			<button type="submit">Switch</button>
+		</form>
+		{% endif %}
 	</div>
 </div>
 {% empty %}
