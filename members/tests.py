@@ -907,3 +907,56 @@ class NavTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertContains(response, reverse("members:login"))
         self.assertNotContains(response, reverse("members:logout"))
+
+
+class SwitchUserTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username="root", password="password")
+        self.john = User.objects.create_user(username="john", password="password")
+        self.url = reverse("su", args=["john"])
+
+    def logged_in_pk(self):
+        return int(self.client.session["_auth_user_id"])
+
+    def test_superuser_can_switch(self):
+        self.client.force_login(self.admin)
+        self.client.post(self.url)
+        self.assertEqual(self.logged_in_pk(), self.john.pk)
+        self.assertEqual(self.client.session["su_from"], self.admin.pk)
+
+    def test_regular_user_cannot_switch(self):
+        ana = User.objects.create_user(username="ana", password="password")
+        self.client.force_login(ana)
+        self.client.post(self.url)
+        self.assertEqual(self.logged_in_pk(), ana.pk)
+
+    def test_staff_without_superuser_cannot_switch(self):
+        staff = User.objects.create_user(
+            username="staff", password="password", is_staff=True
+        )
+        self.client.force_login(staff)
+        self.client.post(self.url)
+        self.assertEqual(self.logged_in_pk(), staff.pk)
+
+    def test_anonymous_cannot_switch(self):
+        self.client.post(self.url)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_get_is_not_allowed(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(self.logged_in_pk(), self.admin.pk)
+
+    def test_cannot_switch_to_another_superuser(self):
+        User.objects.create_superuser(username="boss", password="password")
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("su", args=["boss"]))
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.logged_in_pk(), self.admin.pk)
+
+    def test_exit_returns_to_admin(self):
+        self.client.force_login(self.admin)
+        self.client.post(self.url)
+        self.client.post(reverse("su_exit"))
+        self.assertEqual(self.logged_in_pk(), self.admin.pk)
